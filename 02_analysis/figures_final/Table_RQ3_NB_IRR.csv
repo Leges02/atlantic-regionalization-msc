@@ -1,0 +1,23 @@
+"model","predictor","IRR","CI_low","CI_high","p","VIF"
+"Full (slope + relief)","(Intercept)",1.623,1.329,1.983,"<0.001",
+"Full (slope + relief)","log_effort",2.001,1.903,2.104,"<0.001",
+"Full (slope + relief)","Depth",0.991,0.878,1.118,"0.879",3.1
+"Full (slope + relief)","Temperature",0.941,0.847,1.046,"0.262",2.3
+"Full (slope + relief)","Oxygen",1.004,0.931,1.082,"0.924",1.2
+"Full (slope + relief)","log₁₀ POC flux",1.06,0.969,1.16,"0.206",1.7
+"Full (slope + relief)","log(1 + slope)",0.844,0.621,1.149,"0.281",19
+"Full (slope + relief)","Local relief",1.172,0.89,1.544,"0.259",15.5
+"Slope only","(Intercept)",1.594,1.304,1.948,"<0.001",
+"Slope only","log_effort",2.012,1.913,2.115,"<0.001",
+"Slope only","Depth",1.007,0.896,1.132,"0.904",2.9
+"Slope only","Temperature",0.926,0.836,1.026,"0.141",2.1
+"Slope only","Oxygen",0.993,0.923,1.068,"0.852",1.2
+"Slope only","log₁₀ POC flux",1.049,0.959,1.147,"0.294",1.7
+"Slope only","log(1 + slope)",1.002,0.924,1.087,"0.957",1.4
+"Relief only","(Intercept)",1.604,1.312,1.961,"<0.001",
+"Relief only","log_effort",2.008,1.91,2.112,"<0.001",
+"Relief only","Depth",1.008,0.898,1.132,"0.889",2.9
+"Relief only","Temperature",0.925,0.836,1.023,"0.129",2
+"Relief only","Oxygen",0.991,0.922,1.064,"0.800",1.1
+"Relief only","log₁₀ POC flux",1.051,0.96,1.149,"0.282",1.7
+"Relief only","Local relief",1.013,0.942,1.089,"0.728",1.2

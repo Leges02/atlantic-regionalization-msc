@@ -1,0 +1,4 @@
+"analysis","n_cells","n_lat_bands","n_mixed_bands","n_cells_in_mixed_bands","R2","F","p_unrestricted","p_latitude_restricted","PERMDISP_F","PERMDISP_p"
+"all_assigned",190,9,8,188,0.0376871149895998,2.42810957408092,0.001,0.008,6.64183449232049,0.002
+"coverage50_dominance50",144,8,8,144,0.0374274300604124,1.81452646518783,0.001,0.019,4.2846767817456,0.01
+"coverage70_dominance70",106,8,6,89,0.0457853152624344,1.63139463668064,0.001,0.104,12.4484013998234,0.001

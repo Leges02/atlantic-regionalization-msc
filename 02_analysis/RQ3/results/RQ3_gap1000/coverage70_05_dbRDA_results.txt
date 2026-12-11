@@ -1,0 +1,32 @@
+Permutation test for dbrda under reduced model
+Permutation: free
+Number of permutations: 999
+
+Model: vegan::dbrda(formula = d ~ z_1 + z_2 + z_3 + z_4 + z_5 + z_6 + Condition(log_effort), data = dat, add = "lingoes")
+          Df SumOfSqs      F Pr(>F)    
+Model      6    5.076 1.5817  0.001 ***
+Residual 139   74.354                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+Permutation test for dbrda under reduced model
+Marginal effects of terms
+Permutation: free
+Number of permutations: 999
+
+Model: vegan::dbrda(formula = d ~ z_1 + z_2 + z_3 + z_4 + z_5 + z_6 + Condition(log_effort), data = dat, add = "lingoes")
+          Df SumOfSqs      F Pr(>F)    
+z_1        1    0.857 1.6026  0.002 ** 
+z_2        1    0.780 1.4580  0.011 *  
+z_3        1    0.823 1.5394  0.005 ** 
+z_4        1    0.961 1.7967  0.001 ***
+z_5        1    0.664 1.2419  0.050 *  
+z_6        1    0.680 1.2705  0.031 *  
+Residual 139   74.354                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+$r.squared
+[1] 0.06184529
+
+$adj.r.squared
+[1] 0.02290071
+

@@ -1,0 +1,7 @@
+RQ4 cells: 4345
+SBA polygons: 9
+SBA name field: Name
+Cells without SBA: 13
+Cells with exactly one SBA: 4331
+Cells with multiple SBAs: 1
+Distinct SBA names assigned: 9

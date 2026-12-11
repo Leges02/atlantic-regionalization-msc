@@ -1,0 +1,2 @@
+Descriptive Spearman rho: 0.142857142857143 
+Only six non-independent cluster pairs; no inferential p-value.

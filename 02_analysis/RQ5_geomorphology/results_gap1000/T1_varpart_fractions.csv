@@ -1,0 +1,6 @@
+"fraction","adj_R2","note"
+"Effort only (conditioned)",0.0158081925541856,"log record count"
+"Water column + food only (pure)",0.0185149501387144,"depth, temperature, oxygen, POC flux (given terrain and effort)"
+"Terrain only (pure)",0.0056291744807957,"log slope, local relief (given water column/food and effort)"
+"Shared water column/food x terrain",0.0074870226155338,"overlap between the two blocks (given effort)"
+"Unexplained",0.95256066021077,"1 - adj. R2 of the full model"

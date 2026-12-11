@@ -1,0 +1,65 @@
+# ---------------------------------------------------------------
+# Not part of the GitHub repository (too large, third-party licence or private)
+# ---------------------------------------------------------------
+
+# Input data (GEBCO, WOA, SBAs, Harris, EBSA, EEZ, atlantic_benthos.csv);
+# sources are listed in README.md
+02_analysis/RQ1/data/
+02_analysis/RQ2/data/
+02_analysis/RQ3/data/
+02_analysis/RQ4/data/
+02_analysis/data/
+raw/
+*.nc
+*.mat
+*.tif
+*.zip
+*.parquet
+
+# Result files over 100 MB (GitHub limit)
+02_analysis/RQ2/results/RQ2_H2/01_benthos_with_SBA.csv
+# Draft R version of the study area map (58 MB PDF; the final map is Fig_M1_study_area.png)
+02_analysis/figures_final/Fig_M1_study_area_map.*
+
+# Credentials
+config.json
+.env
+
+# Personal files: feedback, meetings, signed declaration
+05_admin/
+**/eidesstattliche*.pdf
+**/eidestattliche*.pdf
+
+# Thesis text (LaTeX source and PDFs) is not published
+03_thesis/
+
+# Affinity Publisher layout files (contain local file paths)
+*.afpub
+
+# LaTeX auxiliary files and drafts
+*.aux
+*.log
+*.bbl
+*.bcf
+*.blg
+*.lof
+*.lot
+*.out
+*.toc
+*.run.xml
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+03_thesis/*.pdf
+03_thesis/MA_Latex_final/*.pdf
+
+# Run logs, R/Python leftovers, lock files
+run_logs_*/
+*_log.txt
+.Rhistory
+.RData
+.Rproj.user/
+__pycache__/
+*~lock~
+desktop.ini
+Thumbs.db

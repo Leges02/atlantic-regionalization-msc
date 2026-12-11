@@ -1,0 +1,5 @@
+"test","df","pseudo_F","R2_constrained","adj_R2","p_free","p_latitude_restricted"
+"Terrain, pure (given water column/food + effort)",2,1.59981608906076,0.014653094903957,0.00562917448079558,0.001,0.004
+"Water column/food, pure (given terrain + effort)",4,1.99614778800455,0.0365663818234593,0.0185149501387144,0.001,0.001
+"Terrain alone (given effort)",2,2.39796158507322,0.022390403940573,0.0131161970963295,0.001,0.209
+"Water column/food alone (given effort)",4,2.40431680791676,0.0443036908600753,0.0260019727542483,0.001,0.001

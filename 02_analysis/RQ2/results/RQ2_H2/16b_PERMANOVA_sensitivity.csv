@@ -1,0 +1,14 @@
+﻿"analysis";"n_cells";"term";"R2";"F";"p"
+"effort_then_SBA";472;"log_records";0.00901998688334472;4.38321564848915;0.001
+"effort_then_SBA";472;"SBA_grid";0.0402547296043863;2.44519702480734;0.001
+"effort_then_SBA";472;"Residual";0.950725283512269;;
+"effort_then_SBA";472;"Total";1;;
+"effort_then_SBA_latitude_restricted";472;"log_records";0.00901998688334472;4.38321564848915;0.001
+"effort_then_SBA_latitude_restricted";472;"SBA_grid";0.0402547296043863;2.44519702480734;0.001
+"effort_then_SBA_latitude_restricted";472;"Residual";0.950725283512269;;
+"effort_then_SBA_latitude_restricted";472;"Total";1;;
+"cells_with_at_least_10_species";315;"log_records";0.0108444118748033;3.55815553361178;0.001
+"cells_with_at_least_10_species";315;"SBA_grid";0.0595881224619964;2.44392930344523;0.001
+"cells_with_at_least_10_species";315;"Residual";0.9295674656632;;
+"cells_with_at_least_10_species";315;"Total";1;;
+"PERMDISP_cells_with_at_least_10_species";315;"SBA_grid";;13.8822641800082;0.001

@@ -1,0 +1,9 @@
+"stage","n_cells"
+"GEBCO cells",6770
+"valid: gebco_mean_bottom_depth_m",6770
+"valid: temperature_C",6255
+"valid: oxygen_umol_kg",6255
+"valid: poc_flux",6506
+"valid: slope_mean_deg",6700
+"valid: local_relief_mean_m",6770
+"complete cells",6227

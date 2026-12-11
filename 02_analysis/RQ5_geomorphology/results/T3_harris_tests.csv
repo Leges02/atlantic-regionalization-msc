@@ -1,0 +1,4 @@
+"test","n_cells","R2","pseudo_F","p_free","p_latitude_restricted","R2_after_effort","p_after_effort"
+"Base province: Abyss vs Slope",185,0.0121153240615837,2.24429466036988,0.001,0.002,0.0123600891077627,0.001
+"Rugged-feature fraction (Harris; continuous), given effort",190,0.00796241654386969,1.53368953861566,0.002,0.001,NA,NA
+"Rugged-feature fraction, given all six predictors + effort",190,0.00758470803224447,1.51690562152581,0.003,0.002,NA,NA

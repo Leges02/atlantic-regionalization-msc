@@ -1,0 +1,3 @@
+"model","AIC","df"
+"linear_full",1339.98205412619,9
+"splines_depth_temperature",1344.73350803654,13

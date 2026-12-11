@@ -1,0 +1,13 @@
+RQ2: How do benthic diversity and community composition differ among Atlantic Seabed Areas
+characterized by distinct geomorphological and environmental conditions?
+H2: Benthic diversity and community composition are expected to differ among
+Atlantic Seabed Areas characterized by contrasting environmental and geomorphological conditions.
+
+Use the SBA source attributes (00_SBA_attributes.csv) to describe environmental context.
+The tests estimate associations with SBA membership. Effects of individual environmental
+predictors are addressed in RQ3.
+Read the richness model alongside coverage and sampling effort. Richness is observed
+species count in the selected 100-km cells, conditional on the sampling thresholds.
+SC80 is descriptive and derived by interpolation of available iNEXT curves.
+Read PERMANOVA R2 and p together with PERMDISP and NMDS stress.
+The tests use observational data. Spatial dependence and sampling differences can affect inference.

@@ -1,0 +1,1760 @@
+SQL workflow and data quality checks
+
+How many records come from each source:
+SELECT
+    source,
+    COUNT(*) AS records
+FROM atlantic_benthos_combined_backup
+GROUP BY source;
+
+Inventory:
+SELECT
+    source,
+    COUNT(*) AS total_records,
+    SUM(aphiaID IS NULL OR TRIM(aphiaID) = '') AS missing_aphiaid,
+    SUM(depth IS NULL OR TRIM(depth) = '') AS missing_depth,
+    SUM(longitude IS NULL OR TRIM(longitude) = '') AS missing_longitude,
+    SUM(latitude IS NULL OR TRIM(latitude) = '') AS missing_latitude
+FROM atlantic_benthos_combined
+GROUP BY source;
+
+Examine the depth distribution:
+SELECT
+    source,
+    COUNT(*) AS total_records,
+
+    SUM(
+        CASE
+            WHEN depth IS NULL OR TRIM(depth) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_depth,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3)) < 500
+            THEN 1 ELSE 0
+        END
+    ) AS depth_below_500,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3)) >= 500
+            THEN 1 ELSE 0
+        END
+    ) AS depth_500plus,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+             AND TRIM(depth) <> ''
+             AND TRIM(depth) NOT REGEXP '^[0-9]+([.][0-9]+)?$'
+            THEN 1 ELSE 0
+        END
+    ) AS invalid_depth_format
+
+FROM atlantic_benthos_combined
+GROUP BY source;
+
+Examine the 49,300 problematic OBIS depths:
+SELECT
+    depth,
+    COUNT(*) AS records
+FROM atlantic_benthos_combined
+WHERE source = 'OBIS'
+  AND depth IS NOT NULL
+  AND TRIM(depth) <> ''
+  AND TRIM(depth) NOT REGEXP '^[0-9]+([.][0-9]+)?$'
+GROUP BY depth
+ORDER BY records DESC
+LIMIT 50;
+
+Corrected depth check:
+SELECT
+    source,
+    COUNT(*) AS total_records,
+
+    SUM(
+        depth IS NULL OR TRIM(depth) = ''
+    ) AS missing_depth,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3)) < 0
+            THEN 1 ELSE 0
+        END
+    ) AS negative_depth,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3)) BETWEEN 0 AND 499.999
+            THEN 1 ELSE 0
+        END
+    ) AS depth_0_to_499,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3)) >= 500
+            THEN 1 ELSE 0
+        END
+    ) AS depth_500plus,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+             AND TRIM(depth) <> ''
+             AND TRIM(depth) NOT REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN 1 ELSE 0
+        END
+    ) AS invalid_depth_format
+
+FROM atlantic_benthos_combined
+GROUP BY source;
+
+Check the origin of negative values:
+SELECT
+    dataset_ID,
+    COUNT(*) AS records,
+    MIN(CAST(depth AS DECIMAL(15,3))) AS min_depth,
+    MAX(CAST(depth AS DECIMAL(15,3))) AS max_depth
+FROM atlantic_benthos_combined
+WHERE source = 'OBIS'
+  AND TRIM(depth) REGEXP '^-[0-9]+([.][0-9]+)?$'
+GROUP BY dataset_ID
+ORDER BY records DESC
+LIMIT 30;
+
+Depth distribution:
+SELECT
+    dataset_ID,
+    COUNT(*) AS records,
+    MIN(CAST(depth AS DOUBLE)) AS min_depth,
+    MAX(CAST(depth AS DOUBLE)) AS max_depth
+FROM atlantic_benthos_combined
+WHERE source = 'OBIS'
+  AND TRIM(depth) REGEXP '^-[0-9]+([.][0-9]+)?$'
+GROUP BY dataset_ID
+ORDER BY records DESC
+LIMIT 30;
+
+Test whether negative depth values are consistent within datasets:
+SELECT
+    dataset_ID,
+    COUNT(*) AS total_records,
+
+    SUM(
+        CASE WHEN CAST(depth AS DOUBLE) < 0
+        THEN 1 ELSE 0 END
+    ) AS negative_depth,
+
+    SUM(
+        CASE WHEN CAST(depth AS DOUBLE) >= 0
+        THEN 1 ELSE 0 END
+    ) AS nonnegative_depth,
+
+    SUM(
+        CASE WHEN depth IS NULL OR TRIM(depth) = ''
+        THEN 1 ELSE 0 END
+    ) AS missing_depth
+
+FROM atlantic_benthos_combined
+WHERE source = 'OBIS'
+  AND dataset_ID IN (
+    '2a8ddd06-2a18-4fae-81cc-5f5bfe0ef335',
+    '19731138-8d42-44df-a06a-d99919ffb620',
+    '99cb5f25-9aaa-4c8c-a0f3-43375f183ca2',
+    'ad65221f-0539-44aa-925e-4acf62ad0c6a'
+  )
+GROUP BY dataset_ID;
+
+Complete GEBCO assignment:
+SELECT
+    qc_status,
+    COUNT(*) AS anzahl_records
+FROM atlantic_benthos_gebco_lookup
+GROUP BY qc_status
+ORDER BY anzahl_records DESC;
+
+Examine the depth distribution:
+SELECT
+    CASE
+        WHEN seafloor_depth_m IS NULL THEN 'NoData'
+        WHEN seafloor_depth_m <= 0 THEN 'Land / sea level'
+        WHEN seafloor_depth_m < 500 THEN '0–499 m'
+        WHEN seafloor_depth_m < 1000 THEN '500–999 m'
+        WHEN seafloor_depth_m < 2000 THEN '1000–1999 m'
+        WHEN seafloor_depth_m < 4000 THEN '2000–3999 m'
+        ELSE '4000+ m'
+    END AS depth_class,
+    COUNT(*) AS anzahl_records
+FROM atlantic_benthos_gebco_lookup
+GROUP BY depth_class
+ORDER BY MIN(
+    CASE
+        WHEN seafloor_depth_m IS NULL THEN 0
+        WHEN seafloor_depth_m <= 0 THEN 1
+        WHEN seafloor_depth_m < 500 THEN 2
+        WHEN seafloor_depth_m < 1000 THEN 3
+        WHEN seafloor_depth_m < 2000 THEN 4
+        WHEN seafloor_depth_m < 4000 THEN 5
+        ELSE 6
+    END
+);
+
+Check completeness:
+SELECT
+    (SELECT COUNT(*)
+     FROM atlantic_benthos_combined) AS original_records,
+
+    (SELECT COUNT(*)
+     FROM atlantic_benthos_gebco_lookup) AS gebco_records,
+
+    (SELECT COUNT(DISTINCT record_id)
+     FROM atlantic_benthos_gebco_lookup) AS unique_record_ids;
+	 
+Compare observed depth with GEBCO:
+SELECT
+    CASE
+        WHEN c.depth IS NULL
+             OR TRIM(c.depth) = ''
+            THEN '01_missing_depth'
+
+        WHEN TRIM(c.depth) NOT REGEXP
+             '^-?[0-9]+([.][0-9]+)?$'
+            THEN '02_invalid_depth'
+
+        WHEN CAST(c.depth AS DECIMAL(12,3)) < 0
+            THEN '03_negative_depth'
+
+        WHEN CAST(c.depth AS DECIMAL(12,3)) < 500
+            THEN '04_observation_below_500m'
+
+        ELSE '05_observation_500m_plus'
+    END AS observation_depth_class,
+
+    CASE
+        WHEN g.seafloor_depth_m IS NULL
+            THEN '01_no_seafloor_depth'
+
+        WHEN g.seafloor_depth_m < 500
+            THEN '02_seafloor_below_500m'
+
+        ELSE '03_seafloor_500m_plus'
+    END AS gebco_depth_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+GROUP BY
+    observation_depth_class,
+    gebco_depth_class
+
+ORDER BY
+    observation_depth_class,
+    gebco_depth_class;
+	
+How large are the depth differences:
+SELECT
+    CASE
+        WHEN CAST(c.depth AS DECIMAL(12,3))
+             - g.seafloor_depth_m <= 50
+            THEN '01_difference_0_to_50m'
+
+        WHEN CAST(c.depth AS DECIMAL(12,3))
+             - g.seafloor_depth_m <= 100
+            THEN '02_difference_50_to_100m'
+
+        WHEN CAST(c.depth AS DECIMAL(12,3))
+             - g.seafloor_depth_m <= 500
+            THEN '03_difference_100_to_500m'
+
+        WHEN CAST(c.depth AS DECIMAL(12,3))
+             - g.seafloor_depth_m <= 1000
+            THEN '04_difference_500_to_1000m'
+
+        ELSE '05_difference_over_1000m'
+    END AS depth_difference_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+WHERE
+    c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+
+GROUP BY depth_difference_class
+ORDER BY depth_difference_class;
+
+Check whether the large differences come from particular datasets:
+SELECT
+    c.source,
+    c.dataset_ID,
+    COUNT(*) AS records,
+
+    ROUND(
+        AVG(
+            CAST(c.depth AS DECIMAL(12,3))
+            - g.seafloor_depth_m
+        ),
+        1
+    ) AS mean_difference_m,
+
+    ROUND(
+        MAX(
+            CAST(c.depth AS DECIMAL(12,3))
+            - g.seafloor_depth_m
+        ),
+        1
+    ) AS max_difference_m
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+WHERE
+    c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+    AND CAST(c.depth AS DECIMAL(12,3))
+        - g.seafloor_depth_m > 500
+
+GROUP BY
+    c.source,
+    c.dataset_ID
+
+ORDER BY records DESC
+LIMIT 30;
+
+Check suspicious GBIF/OBIS overlap:
+SELECT
+    c.source,
+    c.dataset_ID,
+    c.id,
+    c.scientificName,
+    c.longitude,
+    c.latitude,
+    c.depth,
+    g.seafloor_depth_m,
+    ROUND(
+        CAST(c.depth AS DECIMAL(12,3))
+        - g.seafloor_depth_m,
+        1
+    ) AS depth_difference_m
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+WHERE c.dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+
+AND c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+AND g.seafloor_depth_m > 0
+AND g.seafloor_depth_m < 500
+AND CAST(c.depth AS DECIMAL(12,3))
+    - g.seafloor_depth_m > 500
+
+ORDER BY
+    c.longitude,
+    c.latitude,
+    c.scientificName,
+    c.source
+
+LIMIT 40;
+
+Compare both datasets:
+SELECT
+    c.source,
+    c.dataset_ID,
+    c.longitude,
+    c.latitude,
+    c.depth,
+    g.seafloor_depth_m,
+    COUNT(*) AS records,
+    COUNT(DISTINCT c.scientificName) AS species_names
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+WHERE c.dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+
+AND c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+AND g.seafloor_depth_m > 0
+AND g.seafloor_depth_m < 500
+AND CAST(c.depth AS DECIMAL(12,3))
+    - g.seafloor_depth_m > 500
+
+GROUP BY
+    c.source,
+    c.dataset_ID,
+    c.longitude,
+    c.latitude,
+    c.depth,
+    g.seafloor_depth_m
+
+ORDER BY
+    c.source,
+    records DESC;
+
+How common is a particular value?
+SELECT
+    source,
+    dataset_ID,
+    depth,
+    COUNT(*) AS records,
+    COUNT(DISTINCT longitude, latitude) AS distinct_locations
+
+FROM atlantic_benthos_combined
+
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+
+GROUP BY
+    source,
+    dataset_ID,
+    depth
+
+ORDER BY
+    source,
+    records DESC;
+
+Check the OBIS ID:
+SELECT
+    source,
+    dataset_ID,
+    COUNT(*) AS records
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+GROUP BY source, dataset_ID;
+
+Determine the correct OBIS ID
+SELECT
+    c.source,
+    c.dataset_ID,
+    COUNT(*) AS records,
+    ROUND(
+        AVG(
+            CAST(c.depth AS DECIMAL(12,3))
+            - g.seafloor_depth_m
+        ), 1
+    ) AS mean_difference_m,
+    ROUND(
+        MAX(
+            CAST(c.depth AS DECIMAL(12,3))
+            - g.seafloor_depth_m
+        ), 1
+    ) AS max_difference_m
+FROM atlantic_benthos_combined c
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+WHERE
+    c.source = 'OBIS'
+    AND c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+    AND CAST(c.depth AS DECIMAL(12,3))
+        - g.seafloor_depth_m > 500
+GROUP BY c.source, c.dataset_ID
+ORDER BY records DESC
+LIMIT 10;
+
+Direct comparison of the observations:
+SELECT
+    longitude,
+    latitude,
+    scientificName,
+    depth,
+
+    SUM(CASE WHEN source = 'GBIF' THEN 1 ELSE 0 END)
+        AS gbif_records,
+
+    SUM(CASE WHEN source = 'OBIS' THEN 1 ELSE 0 END)
+        AS obis_records
+
+FROM atlantic_benthos_combined
+
+WHERE
+    (source = 'GBIF'
+     AND dataset_ID = '8b95efe0-204b-47d3-89d0-12d85f7f61de')
+
+    OR
+
+    (source = 'OBIS'
+     AND dataset_ID = '2c519a7f-8c98-4e5b-b328-544dca769e24')
+
+GROUP BY
+    longitude,
+    latitude,
+    scientificName,
+    depth
+
+HAVING
+    gbif_records > 0
+    AND obis_records > 0
+
+ORDER BY
+    gbif_records DESC,
+    obis_records DESC
+
+LIMIT 30;
+
+SELECT
+    longitude,
+    latitude,
+    COUNT(DISTINCT source) AS sources,
+    SUM(CASE WHEN source = 'GBIF' THEN 1 ELSE 0 END)
+        AS gbif_records,
+    SUM(CASE WHEN source = 'OBIS' THEN 1 ELSE 0 END)
+        AS obis_records
+FROM atlantic_benthos_combined
+WHERE
+    (source = 'GBIF'
+     AND dataset_ID = '8b95efe0-204b-47d3-89d0-12d85f7f61de')
+    OR
+    (source = 'OBIS'
+     AND dataset_ID = '2c519a7f-8c98-4e5b-b328-544dca769e24')
+GROUP BY longitude, latitude
+HAVING COUNT(DISTINCT source) = 2
+ORDER BY gbif_records DESC
+LIMIT 30;
+
+Compare coordinates independently of species and depth:
+SELECT
+    longitude,
+    latitude,
+    COUNT(DISTINCT source) AS sources,
+    SUM(CASE WHEN source = 'GBIF' THEN 1 ELSE 0 END)
+        AS gbif_records,
+    SUM(CASE WHEN source = 'OBIS' THEN 1 ELSE 0 END)
+        AS obis_records
+FROM atlantic_benthos_combined
+WHERE
+    (source = 'GBIF'
+     AND dataset_ID = '8b95efe0-204b-47d3-89d0-12d85f7f61de')
+    OR
+    (source = 'OBIS'
+     AND dataset_ID = '2c519a7f-8c98-4e5b-b328-544dca769e24')
+GROUP BY longitude, latitude
+HAVING COUNT(DISTINCT source) = 2
+ORDER BY gbif_records DESC
+LIMIT 30;
+
+Are there further GBIF or OBIS datasets with constant, possibly incorrect depth values?
+SELECT
+    c.source,
+    c.dataset_ID,
+
+    COUNT(*) AS conflicting_records,
+
+    COUNT(DISTINCT c.depth) AS distinct_depth_values,
+
+    COUNT(DISTINCT c.longitude, c.latitude)
+        AS distinct_locations,
+
+    MIN(CAST(c.depth AS DECIMAL(12,3)))
+        AS min_observation_depth,
+
+    MAX(CAST(c.depth AS DECIMAL(12,3)))
+        AS max_observation_depth,
+
+    MIN(g.seafloor_depth_m)
+        AS min_gebco_depth,
+
+    MAX(g.seafloor_depth_m)
+        AS max_gebco_depth
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON c.id = g.record_id
+
+WHERE
+    c.depth REGEXP '^[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.depth AS DECIMAL(12,3)) >= 500
+
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+
+    AND CAST(c.depth AS DECIMAL(12,3))
+        - g.seafloor_depth_m > 500
+
+GROUP BY
+    c.source,
+    c.dataset_ID
+
+HAVING
+    COUNT(*) >= 100
+    AND COUNT(DISTINCT c.longitude, c.latitude) >= 5
+
+ORDER BY
+    conflicting_records DESC;
+	
+Individual records with additional metadata:
+
+SELECT
+    source,
+    dataset_ID,
+    id,
+    gbifID,
+    scientificName,
+    eventDate,
+    longitude,
+    latitude,
+    depth,
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+ORDER BY source, id
+LIMIT 50;
+
+SELECT
+    source,
+    dataset_ID,
+    id,
+    gbifID,
+    scientificName,
+    eventDate,
+    longitude,
+    latitude,
+    depth
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+ORDER BY source, id
+LIMIT 50;
+
+SELECT
+    source,
+    dataset_ID,
+    id,
+    gbifID,
+    scientificName,
+    eventDate,
+    longitude,
+    latitude,
+    depth
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+ORDER BY source, id
+LIMIT 50;
+
+SELECT
+    source,
+    dataset_ID,
+    id,
+    gbifID,
+    scientificName,
+    eventDate,
+    longitude,
+    latitude,
+    depth
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+ORDER BY source, id
+LIMIT 50;
+
+SELECT
+    COUNT(*) AS total_gbif_records,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+                 AND TRIM(depth) <> ''
+            THEN 1 ELSE 0
+        END
+    ) AS records_with_depth,
+
+    SUM(
+        CASE
+            WHEN depthAccuracy IS NOT NULL
+                 AND TRIM(depthAccuracy) <> ''
+            THEN 1 ELSE 0
+        END
+    ) AS records_with_depth_accuracy,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+                 AND TRIM(depth) <> ''
+                 AND depthAccuracy IS NOT NULL
+                 AND TRIM(depthAccuracy) <> ''
+            THEN 1 ELSE 0
+        END
+    ) AS records_with_both,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+                 AND TRIM(depth) <> ''
+                 AND (
+                     depthAccuracy IS NULL
+                     OR TRIM(depthAccuracy) = ''
+                 )
+            THEN 1 ELSE 0
+        END
+    ) AS depth_without_accuracy
+
+FROM gbif_atlantic_benthos;
+
+SELECT
+    COUNT(*) AS records_with_both,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN 1 ELSE 0
+        END
+    ) AS valid_numeric_pairs,
+
+    SUM(
+        CASE
+            WHEN TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depthAccuracy AS DECIMAL(15,3)) < 0
+            THEN 1 ELSE 0
+        END
+    ) AS negative_accuracy,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depth AS DECIMAL(15,3))
+                 - CAST(depthAccuracy AS DECIMAL(15,3)) < 0
+            THEN 1 ELSE 0
+        END
+    ) AS negative_reconstructed_min_depth,
+
+    SUM(
+        CASE
+            WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+             AND CAST(depthAccuracy AS DECIMAL(15,3)) = 0
+            THEN 1 ELSE 0
+        END
+    ) AS zero_accuracy
+
+FROM gbif_atlantic_benthos
+
+WHERE depth IS NOT NULL
+  AND TRIM(depth) <> ''
+  AND depthAccuracy IS NOT NULL
+  AND TRIM(depthAccuracy) <> '';
+  
+SELECT
+    source,
+    dataset_ID,
+    id,
+    gbifID,
+    scientificName,
+    eventDate,
+    longitude,
+    latitude,
+    depth
+FROM atlantic_benthos_combined
+WHERE dataset_ID IN (
+    '8b95efe0-204b-47d3-89d0-12d85f7f61de',
+    '2c519a7f-8c98-4e5b-b328-544dca769e24'
+)
+ORDER BY source, id
+LIMIT 50;
+
+SELECT
+    CASE
+        WHEN depth IS NULL OR TRIM(depth) = ''
+            THEN '01_missing_depth'
+
+        WHEN TRIM(depth) NOT REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN '02_invalid_depth'
+
+        WHEN depthAccuracy IS NULL
+             OR TRIM(depthAccuracy) = ''
+            THEN '03_depth_without_accuracy'
+
+        WHEN TRIM(depthAccuracy) NOT REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN '04_invalid_accuracy'
+
+        WHEN CAST(depthAccuracy AS DECIMAL(15,3)) < 0
+            THEN '05_negative_accuracy'
+
+        WHEN CAST(depth AS DECIMAL(15,3))
+             - CAST(depthAccuracy AS DECIMAL(15,3)) < 0
+            THEN '06_negative_min_depth'
+
+        WHEN CAST(depth AS DECIMAL(15,3))
+             - CAST(depthAccuracy AS DECIMAL(15,3)) >= 500
+            THEN '07_deep_only'
+
+        WHEN CAST(depth AS DECIMAL(15,3))
+             + CAST(depthAccuracy AS DECIMAL(15,3)) < 500
+            THEN '08_shallow_only'
+
+        ELSE '09_crosses_500m'
+    END AS depth_interval_class,
+
+    COUNT(*) AS records
+
+FROM gbif_atlantic_benthos
+
+GROUP BY depth_interval_class
+ORDER BY depth_interval_class;
+
+SELECT
+    COUNT(*) AS total_records,
+    COUNT(gbifID) AS records_with_gbifID,
+    COUNT(DISTINCT gbifID) AS unique_gbifIDs,
+    COUNT(*) - COUNT(DISTINCT gbifID) AS duplicate_or_missing_ids
+FROM gbif_atlantic_benthos;
+
+SELECT
+    COUNT(*) AS gbif_records,
+    COUNT(gbifID) AS records_with_gbifID,
+    COUNT(DISTINCT gbifID) AS unique_gbifIDs
+FROM atlantic_benthos_combined
+WHERE source = 'GBIF';
+
+CREATE TABLE gbif_depth_qc (
+    gbifID VARCHAR(32) NOT NULL,
+    depth_m DOUBLE NULL,
+    depth_accuracy_m DOUBLE NULL,
+    min_depth_m DOUBLE NULL,
+    max_depth_m DOUBLE NULL,
+    depth_class VARCHAR(40) NOT NULL,
+
+    PRIMARY KEY (gbifID)
+) ENGINE=InnoDB;
+
+INSERT INTO gbif_depth_qc (
+    gbifID,
+    depth_m,
+    depth_accuracy_m,
+    min_depth_m,
+    max_depth_m,
+    depth_class
+)
+SELECT
+    gbifID,
+
+    CASE
+        WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+        THEN CAST(depth AS DOUBLE)
+        ELSE NULL
+    END,
+
+    CASE
+        WHEN TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+        THEN CAST(depthAccuracy AS DOUBLE)
+        ELSE NULL
+    END,
+
+    CASE
+        WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+         AND TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+        THEN CAST(depth AS DOUBLE)
+           - CAST(depthAccuracy AS DOUBLE)
+        ELSE NULL
+    END,
+
+    CASE
+        WHEN TRIM(depth) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+         AND TRIM(depthAccuracy) REGEXP '^-?[0-9]+([.][0-9]+)?$'
+        THEN CAST(depth AS DOUBLE)
+           + CAST(depthAccuracy AS DOUBLE)
+        ELSE NULL
+    END,
+
+    CASE
+        WHEN depth IS NULL OR TRIM(depth) = ''
+            THEN 'missing_depth'
+
+        WHEN TRIM(depth) NOT REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN 'invalid_depth'
+
+        WHEN depthAccuracy IS NULL OR TRIM(depthAccuracy) = ''
+            THEN 'depth_without_accuracy'
+
+        WHEN TRIM(depthAccuracy) NOT REGEXP '^-?[0-9]+([.][0-9]+)?$'
+            THEN 'invalid_accuracy'
+
+        WHEN CAST(depthAccuracy AS DOUBLE) < 0
+            THEN 'negative_accuracy'
+
+        WHEN CAST(depth AS DOUBLE)
+           - CAST(depthAccuracy AS DOUBLE) < 0
+            THEN 'negative_min_depth'
+
+        WHEN CAST(depth AS DOUBLE)
+           - CAST(depthAccuracy AS DOUBLE) >= 500
+            THEN 'deep_only'
+
+        WHEN CAST(depth AS DOUBLE)
+           + CAST(depthAccuracy AS DOUBLE) < 500
+            THEN 'shallow_only'
+
+        ELSE 'crosses_500m'
+    END
+
+FROM gbif_atlantic_benthos;
+
+SELECT
+    depth_class,
+    COUNT(*) AS records
+FROM gbif_depth_qc
+GROUP BY depth_class
+ORDER BY depth_class;
+
+SELECT
+    CASE
+        WHEN g.seafloor_depth_m IS NULL
+             OR g.seafloor_depth_m <= 0
+            THEN '01_no_ocean_depth'
+
+        WHEN g.seafloor_depth_m < 500
+            THEN '02_seafloor_below_500m'
+
+        ELSE '03_seafloor_500m_plus'
+    END AS gebco_class,
+
+    COUNT(*) AS records
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+    AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE q.depth_class = 'deep_only'
+
+GROUP BY gebco_class
+ORDER BY gebco_class;
+
+SELECT
+    CASE
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 50
+            THEN '01_difference_0_to_50m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 100
+            THEN '02_difference_50_to_100m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 500
+            THEN '03_difference_100_to_500m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 1000
+            THEN '04_difference_500_to_1000m'
+
+        ELSE '05_difference_over_1000m'
+    END AS min_depth_difference_class,
+
+    COUNT(*) AS records
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+    AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+
+GROUP BY min_depth_difference_class
+ORDER BY min_depth_difference_class;
+
+SELECT
+    COUNT(*) AS total_obis_records,
+
+    SUM(
+        CASE WHEN depth IS NOT NULL
+        THEN 1 ELSE 0 END
+    ) AS records_with_depth,
+
+    SUM(
+        CASE WHEN minimumDepthInMeters IS NOT NULL
+        THEN 1 ELSE 0 END
+    ) AS records_with_min_depth,
+
+    SUM(
+        CASE WHEN maximumDepthInMeters IS NOT NULL
+        THEN 1 ELSE 0 END
+    ) AS records_with_max_depth,
+
+    SUM(
+        CASE
+            WHEN minimumDepthInMeters IS NOT NULL
+             AND maximumDepthInMeters IS NOT NULL
+            THEN 1 ELSE 0
+        END
+    ) AS records_with_both_limits,
+
+    SUM(
+        CASE
+            WHEN depth IS NOT NULL
+             AND minimumDepthInMeters IS NULL
+             AND maximumDepthInMeters IS NULL
+            THEN 1 ELSE 0
+        END
+    ) AS depth_without_limits
+
+FROM obis_atlantic_benthos;
+
+SELECT
+    COUNT(*) AS records_with_both_limits,
+
+    SUM(
+        CASE
+            WHEN minimumDepthInMeters > maximumDepthInMeters
+            THEN 1 ELSE 0
+        END
+    ) AS min_greater_than_max,
+
+    SUM(
+        CASE
+            WHEN minimumDepthInMeters < 0
+            THEN 1 ELSE 0
+        END
+    ) AS negative_min_depth,
+
+    SUM(
+        CASE
+            WHEN maximumDepthInMeters < 0
+            THEN 1 ELSE 0
+        END
+    ) AS negative_max_depth,
+
+    SUM(
+        CASE
+            WHEN minimumDepthInMeters = maximumDepthInMeters
+            THEN 1 ELSE 0
+        END
+    ) AS identical_min_max,
+
+    SUM(
+        CASE
+            WHEN minimumDepthInMeters < 500
+             AND maximumDepthInMeters >= 500
+            THEN 1 ELSE 0
+        END
+    ) AS crosses_500m
+
+FROM obis_atlantic_benthos
+
+WHERE minimumDepthInMeters IS NOT NULL
+  AND maximumDepthInMeters IS NOT NULL;
+  
+SELECT
+    CASE
+        WHEN minimumDepthInMeters IS NULL
+         AND maximumDepthInMeters IS NULL
+            THEN '01_missing_interval'
+
+        WHEN minimumDepthInMeters IS NULL
+          OR maximumDepthInMeters IS NULL
+            THEN '02_incomplete_interval'
+
+        WHEN minimumDepthInMeters > maximumDepthInMeters
+            THEN '03_min_greater_than_max'
+
+        WHEN minimumDepthInMeters < 0
+          OR maximumDepthInMeters < 0
+            THEN '04_negative_depth'
+
+        WHEN minimumDepthInMeters >= 500
+            THEN '05_deep_only'
+
+        WHEN maximumDepthInMeters < 500
+            THEN '06_shallow_only'
+
+        ELSE '07_crosses_500m'
+    END AS depth_interval_class,
+
+    COUNT(*) AS records
+
+FROM obis_atlantic_benthos
+
+GROUP BY depth_interval_class
+ORDER BY depth_interval_class;
+
+SELECT
+    CASE
+        WHEN g.seafloor_depth_m IS NULL
+             OR g.seafloor_depth_m <= 0
+            THEN '01_no_ocean_depth'
+
+        WHEN g.seafloor_depth_m < 500
+            THEN '02_seafloor_below_500m'
+
+        ELSE '03_seafloor_500m_plus'
+    END AS gebco_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+
+    AND c.minimumDepthInMeters IS NOT NULL
+    AND TRIM(c.minimumDepthInMeters) <> ''
+
+    AND c.maximumDepthInMeters IS NOT NULL
+    AND TRIM(c.maximumDepthInMeters) <> ''
+
+    AND TRIM(c.minimumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND TRIM(c.maximumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+
+GROUP BY gebco_class
+ORDER BY gebco_class;
+
+SELECT
+    CASE
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 50
+            THEN '01_difference_0_to_50m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 100
+            THEN '02_difference_50_to_100m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 500
+            THEN '03_difference_100_to_500m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 1000
+            THEN '04_difference_500_to_1000m'
+
+        ELSE '05_difference_over_1000m'
+    END AS min_depth_difference_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+
+    AND c.minimumDepthInMeters IS NOT NULL
+    AND TRIM(c.minimumDepthInMeters) <> ''
+
+    AND c.maximumDepthInMeters IS NOT NULL
+    AND TRIM(c.maximumDepthInMeters) <> ''
+
+    AND TRIM(c.minimumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND TRIM(c.maximumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+
+    AND g.seafloor_depth_m > 0
+    AND g.seafloor_depth_m < 500
+
+GROUP BY min_depth_difference_class
+ORDER BY min_depth_difference_class;
+
+SELECT
+    CASE
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             <= g.seafloor_depth_m
+            THEN '01_min_depth_within_seafloor'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 50
+            THEN '02_difference_0_to_50m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 100
+            THEN '03_difference_50_to_100m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 500
+            THEN '04_difference_100_to_500m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 1000
+            THEN '05_difference_500_to_1000m'
+
+        ELSE '06_difference_over_1000m'
+    END AS bathymetry_qc_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+    AND c.minimumDepthInMeters IS NOT NULL
+    AND c.maximumDepthInMeters IS NOT NULL
+
+    AND TRIM(c.minimumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND TRIM(c.maximumDepthInMeters)
+        REGEXP '^-?[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY bathymetry_qc_class
+ORDER BY bathymetry_qc_class;
+
+SELECT
+    CASE
+        WHEN q.min_depth_m <= g.seafloor_depth_m
+            THEN '01_min_depth_within_seafloor'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 50
+            THEN '02_difference_0_to_50m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 100
+            THEN '03_difference_50_to_100m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 500
+            THEN '04_difference_100_to_500m'
+
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 1000
+            THEN '05_difference_500_to_1000m'
+
+        ELSE '06_difference_over_1000m'
+    END AS bathymetry_qc_class,
+
+    COUNT(*) AS records
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+    AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY bathymetry_qc_class
+ORDER BY bathymetry_qc_class;
+
+SELECT
+    source,
+    COUNT(*) AS total_records,
+
+    SUM(
+        CASE
+            WHEN coordinateUncertaintyInMeters IS NULL
+              OR TRIM(coordinateUncertaintyInMeters) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_uncertainty,
+
+    SUM(
+        CASE
+            WHEN TRIM(coordinateUncertaintyInMeters)
+                 REGEXP '^[0-9]+([.][0-9]+)?$'
+            THEN 1 ELSE 0
+        END
+    ) AS valid_uncertainty,
+
+    SUM(
+        CASE
+            WHEN TRIM(coordinateUncertaintyInMeters)
+                 REGEXP '^[0-9]+([.][0-9]+)?$'
+             AND CAST(coordinateUncertaintyInMeters AS DOUBLE) = 0
+            THEN 1 ELSE 0
+        END
+    ) AS zero_uncertainty,
+
+    SUM(
+        CASE
+            WHEN TRIM(coordinateUncertaintyInMeters)
+                 REGEXP '^[0-9]+([.][0-9]+)?$'
+             AND CAST(coordinateUncertaintyInMeters AS DOUBLE) > 1000
+            THEN 1 ELSE 0
+        END
+    ) AS uncertainty_over_1000m
+
+FROM atlantic_benthos_combined
+GROUP BY source;
+
+SELECT
+    CASE
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             <= g.seafloor_depth_m
+            THEN '01_consistent'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 50
+            THEN '02_difference_0_to_50m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 100
+            THEN '03_difference_50_to_100m'
+
+        WHEN CAST(c.minimumDepthInMeters AS DOUBLE)
+             - g.seafloor_depth_m <= 500
+            THEN '04_difference_100_to_500m'
+
+        ELSE '05_difference_over_500m'
+    END AS bathymetry_qc_class,
+
+    CASE
+        WHEN c.coordinateUncertaintyInMeters IS NULL
+          OR TRIM(c.coordinateUncertaintyInMeters) = ''
+            THEN '01_missing_uncertainty'
+
+        WHEN TRIM(c.coordinateUncertaintyInMeters)
+             NOT REGEXP '^[0-9]+([.][0-9]+)?$'
+            THEN '02_invalid_uncertainty'
+
+        WHEN CAST(c.coordinateUncertaintyInMeters AS DOUBLE) <= 100
+            THEN '03_uncertainty_0_to_100m'
+
+        WHEN CAST(c.coordinateUncertaintyInMeters AS DOUBLE) <= 1000
+            THEN '04_uncertainty_100_to_1000m'
+
+        ELSE '05_uncertainty_over_1000m'
+    END AS coordinate_uncertainty_class,
+
+    COUNT(*) AS records
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+
+    AND c.minimumDepthInMeters IS NOT NULL
+    AND c.maximumDepthInMeters IS NOT NULL
+
+    AND TRIM(c.minimumDepthInMeters)
+        REGEXP '^[0-9]+([.][0-9]+)?$'
+
+    AND TRIM(c.maximumDepthInMeters)
+        REGEXP '^[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY
+    bathymetry_qc_class,
+    coordinate_uncertainty_class
+
+ORDER BY
+    bathymetry_qc_class,
+    coordinate_uncertainty_class;
+	
+	SELECT
+    CASE
+        WHEN q.min_depth_m <= g.seafloor_depth_m
+            THEN '01_consistent'
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 50
+            THEN '02_difference_0_to_50m'
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 100
+            THEN '03_difference_50_to_100m'
+        WHEN q.min_depth_m - g.seafloor_depth_m <= 500
+            THEN '04_difference_100_to_500m'
+        ELSE '05_difference_over_500m'
+    END AS bathymetry_qc_class,
+
+    CASE
+        WHEN c.coordinateUncertaintyInMeters IS NULL
+          OR TRIM(c.coordinateUncertaintyInMeters) = ''
+            THEN '01_missing_uncertainty'
+        WHEN TRIM(c.coordinateUncertaintyInMeters)
+             NOT REGEXP '^[0-9]+([.][0-9]+)?$'
+            THEN '02_invalid_uncertainty'
+        WHEN CAST(c.coordinateUncertaintyInMeters AS DOUBLE) <= 100
+            THEN '03_uncertainty_0_to_100m'
+        WHEN CAST(c.coordinateUncertaintyInMeters AS DOUBLE) <= 1000
+            THEN '04_uncertainty_100_to_1000m'
+        ELSE '05_uncertainty_over_1000m'
+    END AS coordinate_uncertainty_class,
+
+    COUNT(*) AS records
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+   AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY
+    bathymetry_qc_class,
+    coordinate_uncertainty_class
+
+ORDER BY
+    bathymetry_qc_class,
+    coordinate_uncertainty_class;
+	
+SELECT
+    c.dataset_ID,
+    COUNT(*) AS records,
+    COUNT(DISTINCT c.longitude, c.latitude) AS distinct_locations,
+    ROUND(AVG(q.min_depth_m - g.seafloor_depth_m), 1)
+        AS mean_difference_m,
+    ROUND(MAX(q.min_depth_m - g.seafloor_depth_m), 1)
+        AS max_difference_m
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+   AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m >= 500
+    AND q.min_depth_m - g.seafloor_depth_m > 500
+
+GROUP BY c.dataset_ID
+ORDER BY records DESC
+LIMIT 20;
+
+SELECT
+    c.dataset_ID,
+
+    COUNT(*) AS records,
+
+    COUNT(DISTINCT c.longitude, c.latitude)
+        AS distinct_locations,
+
+    ROUND(
+        AVG(
+            CAST(c.minimumDepthInMeters AS DOUBLE)
+            - g.seafloor_depth_m
+        ), 1
+    ) AS mean_difference_m,
+
+    ROUND(
+        MAX(
+            CAST(c.minimumDepthInMeters AS DOUBLE)
+            - g.seafloor_depth_m
+        ), 1
+    ) AS max_difference_m
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+
+    AND c.minimumDepthInMeters IS NOT NULL
+    AND c.maximumDepthInMeters IS NOT NULL
+
+    AND TRIM(c.minimumDepthInMeters)
+        REGEXP '^[0-9]+([.][0-9]+)?$'
+
+    AND TRIM(c.maximumDepthInMeters)
+        REGEXP '^[0-9]+([.][0-9]+)?$'
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+
+    AND g.seafloor_depth_m >= 500
+
+    AND CAST(c.minimumDepthInMeters AS DOUBLE)
+        - g.seafloor_depth_m > 500
+
+GROUP BY
+    c.dataset_ID
+
+ORDER BY
+    records DESC
+
+LIMIT 20;
+
+SELECT
+    COUNT(*) AS total_records,
+
+    COUNT(DISTINCT c.scientificName) AS distinct_scientific_names,
+
+    SUM(
+        CASE
+            WHEN c.scientificName IS NULL
+              OR TRIM(c.scientificName) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_scientific_name,
+
+    SUM(
+        CASE
+            WHEN c.taxonRank IS NULL
+              OR TRIM(c.taxonRank) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_taxon_rank,
+
+    SUM(
+        CASE
+            WHEN c.species IS NULL
+              OR TRIM(c.species) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_species
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+   AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE q.depth_class = 'deep_only'
+  AND g.seafloor_depth_m >= 500;
+
+SELECT
+    COUNT(*) AS total_records,
+
+    COUNT(DISTINCT c.scientificName) AS distinct_scientific_names,
+
+    SUM(
+        CASE
+            WHEN c.scientificName IS NULL
+              OR TRIM(c.scientificName) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_scientific_name,
+
+    SUM(
+        CASE
+            WHEN c.aphiaID IS NULL
+              OR TRIM(c.aphiaID) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_aphiaID,
+
+    COUNT(DISTINCT NULLIF(TRIM(c.aphiaID), ''))
+        AS distinct_aphiaIDs,
+
+    SUM(
+        CASE
+            WHEN c.taxonRank IS NULL
+              OR TRIM(c.taxonRank) = ''
+            THEN 1 ELSE 0
+        END
+    ) AS missing_taxon_rank
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE c.source = 'OBIS'
+  AND c.minimumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+  AND c.maximumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+  AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+  AND CAST(c.maximumDepthInMeters AS DOUBLE)
+      >= CAST(c.minimumDepthInMeters AS DOUBLE)
+  AND g.seafloor_depth_m >= 500;
+  
+  SELECT
+    c.taxonRank,
+    COUNT(*) AS records,
+    COUNT(DISTINCT c.scientificName) AS distinct_names,
+    COUNT(DISTINCT c.species) AS distinct_species
+
+FROM gbif_depth_qc q
+
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+   AND c.source = 'GBIF'
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY c.taxonRank
+ORDER BY records DESC;
+
+SELECT
+    CASE
+        WHEN c.taxonRank IS NULL
+          OR TRIM(c.taxonRank) = ''
+        THEN 'MISSING'
+        ELSE UPPER(TRIM(c.taxonRank))
+    END AS taxon_rank,
+
+    COUNT(*) AS records,
+    COUNT(DISTINCT c.aphiaID) AS distinct_aphiaIDs,
+    COUNT(DISTINCT c.scientificName) AS distinct_names
+
+FROM atlantic_benthos_combined c
+
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+
+WHERE
+    c.source = 'OBIS'
+    AND c.minimumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND c.maximumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+    AND g.seafloor_depth_m >= 500
+
+GROUP BY taxon_rank
+ORDER BY records DESC;
+
+CREATE TABLE gbif_taxon_lookup AS
+SELECT
+    c.scientificName AS original_scientific_name,
+    COUNT(*) AS record_count
+FROM gbif_depth_qc q
+JOIN atlantic_benthos_combined c
+    ON c.gbifID = q.gbifID
+   AND c.source = 'GBIF'
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+WHERE
+    q.depth_class = 'deep_only'
+    AND g.seafloor_depth_m >= 500
+GROUP BY c.scientificName;
+
+CREATE TABLE obis_taxon_lookup AS
+SELECT
+    c.aphiaID AS original_aphia_id,
+    COUNT(*) AS record_count,
+    COUNT(DISTINCT c.scientificName) AS distinct_names
+FROM atlantic_benthos_combined c
+JOIN atlantic_benthos_gebco_lookup g
+    ON g.record_id = c.id
+WHERE
+    c.source = 'OBIS'
+    AND c.minimumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND c.maximumDepthInMeters REGEXP '^[0-9]+([.][0-9]+)?$'
+    AND CAST(c.minimumDepthInMeters AS DOUBLE) >= 500
+    AND CAST(c.maximumDepthInMeters AS DOUBLE)
+        >= CAST(c.minimumDepthInMeters AS DOUBLE)
+    AND g.seafloor_depth_m >= 500
+GROUP BY c.aphiaID;
+
+SELECT
+    COUNT(*) AS total_records,
+    COUNT(aphiaID) AS records_with_aphiaID,
+    COUNT(DISTINCT aphiaID) AS distinct_aphiaIDs,
+    COUNT(DISTINCT scientificName) AS distinct_names,
+    COUNT(DISTINCT taxonID) AS distinct_taxonIDs
+FROM taxon;
+
+SELECT
+    taxonID,
+    aphiaID,
+    scientificName,
+    acceptedNameUsageID,
+    acceptedNameUsage,
+    taxonRank,
+    taxonomicStatus
+FROM taxon
+WHERE acceptedNameUsageID IS NOT NULL
+LIMIT 20;
+
+SELECT
+    taxonomicStatus,
+    COUNT(*) AS records
+FROM taxon
+GROUP BY taxonomicStatus
+ORDER BY records DESC;
+
+

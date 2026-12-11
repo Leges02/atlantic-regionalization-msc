@@ -1,0 +1,3 @@
+"classification","n_cells","n_classes","R2","pseudo_F","p_free","p_latitude_restricted","R2_after_effort","p_after_effort","PERMDISP_F","PERMDISP_p"
+"Terrain classes (slope, relief only)",190,3,0.0162160781191189,1.54119544995085,0.002,0.114,0.0164944087452819,0.001,1.13010982455759,0.334
+"Environmental clusters (six variables), same cells",190,4,0.0416356929777695,2.6935612540105,0.001,0.002,0.0409241070527959,0.001,5.28320673804039,0.002

@@ -1,0 +1,7 @@
+"analysis","n_cells","R2","F","p"
+"SBA (global PERMANOVA, Jaccard)",472,0.04,2.441,"0.001"
+"PERMDISP (SBA)",,,3.312,"0.001"
+"effort_then_SBA",472,0.04,2.445,"0.001"
+"effort_then_SBA_latitude_restricted",472,0.04,2.445,"0.001"
+"cells_with_at_least_10_species",315,0.06,2.444,"0.001"
+"PERMDISP_cells_with_at_least_10_species",315,,13.882,"0.001"

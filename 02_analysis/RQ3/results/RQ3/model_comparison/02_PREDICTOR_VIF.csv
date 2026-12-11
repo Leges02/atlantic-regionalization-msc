@@ -1,0 +1,17 @@
+"model","predictor","VIF"
+"full_slope_relief","gebco_mean_bottom_depth_m",3.10078259354206
+"full_slope_relief","temperature_C",2.31943815879202
+"full_slope_relief","oxygen_umol_kg",1.20956032281147
+"full_slope_relief","log10_poc_flux",1.74428602199309
+"full_slope_relief","log1p_slope",18.9820797384822
+"full_slope_relief","local_relief_mean_m",15.4853281892375
+"slope_only","gebco_mean_bottom_depth_m",2.92420129635273
+"slope_only","temperature_C",2.10240051255339
+"slope_only","oxygen_umol_kg",1.15377202996346
+"slope_only","log10_poc_flux",1.67866123909115
+"slope_only","log1p_slope",1.41250644550686
+"relief_only","gebco_mean_bottom_depth_m",2.87470069947092
+"relief_only","temperature_C",2.03316730111641
+"relief_only","oxygen_umol_kg",1.10925678137992
+"relief_only","log10_poc_flux",1.69183657982854
+"relief_only","local_relief_mean_m",1.15230397192695

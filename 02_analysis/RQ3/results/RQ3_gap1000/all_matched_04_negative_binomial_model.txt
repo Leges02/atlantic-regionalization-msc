@@ -1,0 +1,31 @@
+
+Call:
+MASS::glm.nb(formula = form, data = dat, control = glm.control(maxit = 100), 
+    init.theta = 6.524241444, link = log)
+
+Coefficients:
+             Estimate Std. Error z value Pr(>|z|)    
+(Intercept)  0.423527   0.092981   4.555 5.24e-06 ***
+log_effort   0.708955   0.023191  30.571  < 2e-16 ***
+z_1         -0.026222   0.056833  -0.461    0.645    
+z_2         -0.073899   0.050983  -1.449    0.147    
+z_3         -0.004712   0.036226  -0.130    0.897    
+z_4          0.040391   0.042481   0.951    0.342    
+z_5         -0.151807   0.152809  -0.993    0.320    
+z_6          0.137469   0.137356   1.001    0.317    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for Negative Binomial(6.5242) family taken to be 1)
+
+    Null deviance: 1268.94  on 208  degrees of freedom
+Residual deviance:  190.08  on 201  degrees of freedom
+AIC: 1453.5
+
+Number of Fisher Scoring iterations: 1
+
+
+              Theta:  6.524 
+          Std. Err.:  0.807 
+
+ 2 x log-likelihood:  -1435.483 

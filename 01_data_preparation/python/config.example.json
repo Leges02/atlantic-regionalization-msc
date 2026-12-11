@@ -1,0 +1,26 @@
+{
+  "mariadb": {"host": "127.0.0.1", "port": 3306, "user": "benthos", "database": "marine"},
+  "csv": {
+    "encoding": "utf-8-sig",
+    "delimiter": ",",
+    "name": "scientificName",
+    "aphia_id": null,
+    "depth": "depth",
+    "lat": "decimalLatitude",
+    "lon": "decimalLongitude"
+  },
+  "sealifebase": {"table": "sealifebase_ecology_crlf_v2", "name": "scientific_name", "benthic": "benthic"},
+  "worms": {
+    "table": "taxon",
+    "id": "AphiaID",
+    "name": "scientificname",
+    "status": "status",
+    "valid_id": "valid_AphiaID",
+    "parent_id": "parent_AphiaID",
+    "rank": "rank"
+  },
+  "gebco": {"lat": "lat", "lon": "lon", "elevation": "elevation"},
+  "null_tokens": ["", "NULL"],
+  "depth_multiplier": 1,
+  "tolerance_m": 100
+}

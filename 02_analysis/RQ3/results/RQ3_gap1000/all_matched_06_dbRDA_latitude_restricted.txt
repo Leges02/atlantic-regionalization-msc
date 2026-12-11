@@ -1,0 +1,11 @@
+Permutation test for dbrda under reduced model
+Blocks:  factor(dat$lat_band) 
+Permutation: free
+Number of permutations: 999
+
+Model: vegan::dbrda(formula = d ~ z_1 + z_2 + z_3 + z_4 + z_5 + z_6 + Condition(log_effort), data = dat, add = "lingoes")
+          Df SumOfSqs      F Pr(>F)    
+Model      6    6.795 1.9993  0.001 ***
+Residual 201  113.860                  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1

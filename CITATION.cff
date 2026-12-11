@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite it as below."
+title: "Code and derived data for: Environmental and geomorphological regionalization of the Atlantic Ocean (MSc thesis)"
+authors:
+  - name: "Leges02"
+version: 1.0.0
+date-released: 2026-12-11
+repository-code: "https://github.com/Leges02/atlantic-regionalization-msc"
+license: MIT

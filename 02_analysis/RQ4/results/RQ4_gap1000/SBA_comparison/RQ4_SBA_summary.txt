@@ -1,0 +1,8 @@
+RQ4 cells: 4896
+SBA polygons: 9
+SBA name field: Name
+Cells without SBA: 13
+Cells with exactly one SBA: 4882
+Cells with multiple SBAs: 1
+Distinct SBA names assigned: 9
+Adjusted Rand Index: 0.0522746318621463

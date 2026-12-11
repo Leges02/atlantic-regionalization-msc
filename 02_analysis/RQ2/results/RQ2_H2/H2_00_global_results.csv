@@ -1,0 +1,4 @@
+﻿"endpoint";"test";"n_cells";"statistic";"p";"R2"
+"Observed grid-cell richness adjusted for log(1 + records)";"Quasipoisson nested-model F test";472;8.90379161259016;2.25435240977511e-11;
+"Community composition (binary Jaccard)";"PERMANOVA";472;2.44060331913985;0.001;0.0404638797398115
+"Multivariate dispersion";"PERMDISP";472;3.31228937860826;0.001;

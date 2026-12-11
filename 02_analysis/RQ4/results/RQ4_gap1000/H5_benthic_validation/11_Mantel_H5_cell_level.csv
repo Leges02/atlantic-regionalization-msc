@@ -1,0 +1,5 @@
+"test","n_cells","spearman_r","p"
+"Gemeinschaft ~ Umwelt",209,0.0548627591178816,0.011
+"Gemeinschaft ~ Umwelt | Geografie",209,0.00973481191457117,0.358
+"Gemeinschaft ~ Geografie",209,0.148895732699239,0.001
+"Gemeinschaft ~ Umwelt | Geografie (Breitenband-Permutation)",209,0.00973481191457117,0.326

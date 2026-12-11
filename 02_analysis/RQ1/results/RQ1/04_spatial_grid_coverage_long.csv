@@ -1,0 +1,175 @@
+"GLOBAL_ID";"NAME";"grid_km";"deep_abnj_area_km2";"occupied_area_km2";"spatial_grid_coverage_pct"
+"WMA_1";"Mesoamerian Reef";50;0;0;
+"WMA_1";"Mesoamerian Reef";75;0;0;
+"WMA_2";"Cayos Miskitos";50;0;0;
+"WMA_2";"Cayos Miskitos";75;0;0;
+"WMA_3";"Corn Island";50;0;0;
+"WMA_3";"Corn Island";75;0;0;
+"WMA_4";"Tortuguero � Barra del Colorado";50;0;0;
+"WMA_4";"Tortuguero � Barra del Colorado";75;0;0;
+"WMA_5";"Cahuita � Gandoca";50;0;0;
+"WMA_5";"Cahuita � Gandoca";75;0;0;
+"WMA_6";"Pedro Bank, Southern Channel, and Morant";50;0;0;
+"WMA_6";"Pedro Bank, Southern Channel, and Morant";75;0;0;
+"WMA_7";"Caracol/Ft. Libert�/Monte Cristi";50;0;0;
+"WMA_7";"Caracol/Ft. Libert�/Monte Cristi";75;0;0;
+"WMA_8";"Banco de la Plata y Banco de la Navidad";50;0;0;
+"WMA_8";"Banco de la Plata y Banco de la Navidad";75;0;0;
+"WMA_9";"Saba Bank";50;0;0;
+"WMA_9";"Saba Bank";75;0;0;
+"WMA_10";"Eastern Caribbean";50;0;0;
+"WMA_10";"Eastern Caribbean";75;0;0;
+"WMA_11";"Sargasso Sea";50;1945657.625;240532.921875;12.362551292908
+"WMA_11";"Sargasso Sea";75;1945657.625;462042.75;23.7473820708821
+"WMA_12";"Talud Continental Superior del Sin�";50;0;0;
+"WMA_12";"Talud Continental Superior del Sin�";75;0;0;
+"WMA_13";"Talud Continental Superior del Magdalena";50;0;0;
+"WMA_13";"Talud Continental Superior del Magdalena";75;0;0;
+"WMA_14";"Amazonina-Orinoco Influenced Zone";50;335290.65625;39924.3203125;11.9073763519171
+"WMA_14";"Amazonina-Orinoco Influenced Zone";75;335290.65625;71194.4296875;21.2336456028217
+"WMA_15";"Parcel do Manuel Luiz e Banco do �lvaro";50;0;0;
+"WMA_15";"Parcel do Manuel Luiz e Banco do �lvaro";75;0;0;
+"WMA_16";"Banks of Northern Brazil and Fernando de Noronha";50;443.477722167969;0;0
+"WMA_16";"Banks of Northern Brazil and Fernando de Noronha";75;443.477722167969;0;0
+"WMA_17";"Northeastern Brazilian Shelf-Edge Zone";50;0;0;
+"WMA_17";"Northeastern Brazilian Shelf-Edge Zone";75;0;0;
+"WMA_18";"Atlantic Equatorial Fracture Zone";50;789629;49623.26171875;6.28437680464497
+"WMA_18";"Atlantic Equatorial Fracture Zone";75;789629;91254.9921875;11.5566920905261
+"WMA_19";"Abrolhos bank and Vit�ria-Trindade Chain";50;0;0;
+"WMA_19";"Abrolhos bank and Vit�ria-Trindade Chain";75;0;0;
+"WMA_20";"Southern Brazilian Sea";50;0;0;
+"WMA_20";"Southern Brazilian Sea";75;0;0;
+"SEA_1";"Habitats côtiers de la zone néritique (Mauritanie)";50;0;0;
+"SEA_1";"Habitats côtiers de la zone néritique (Mauritanie)";75;0;0;
+"SEA_2";"Récifs coralliens d'eau froide au large de Nouakchott  (Mauritanie)";50;0;0;
+"SEA_2";"Récifs coralliens d'eau froide au large de Nouakchott  (Mauritanie)";75;0;0;
+"SEA_3";"Cellule de l'Upwelling permanent dans la zone Nord de Mauritanie";50;0;0;
+"SEA_3";"Cellule de l'Upwelling permanent dans la zone Nord de Mauritanie";75;0;0;
+"SEA_4";"Système du « Canyon de Timiris » de Mauritanie";50;640.610046386719;0;0
+"SEA_4";"Système du « Canyon de Timiris » de Mauritanie";75;640.610046386719;0;0
+"SEA_5";"Monts sous-marins Cayar (Sénégal)";50;0;0;
+"SEA_5";"Monts sous-marins Cayar (Sénégal)";75;0;0;
+"SEA_6";"Canyon de Cayar (Sénégal)";50;0;0;
+"SEA_6";"Canyon de Cayar (Sénégal)";75;0;0;
+"SEA_7";"Delta du Saloum (Sénégal)";50;0;0;
+"SEA_7";"Delta du Saloum (Sénégal)";75;0;0;
+"SEA_8";"Embouchure de la Casamance (Sénégal)";50;0;0;
+"SEA_8";"Embouchure de la Casamance (Sénégal)";75;0;0;
+"SEA_9";"Iles Boavista (Cape Verde)";50;0;0;
+"SEA_9";"Iles Boavista (Cape Verde)";75;0;0;
+"SEA_10";"Complexe de Santa Luzia (Cape Verde)";50;0;0;
+"SEA_10";"Complexe de Santa Luzia (Cape Verde)";75;0;0;
+"SEA_11";"Nord Ouest de Santa Antao (Cape Verde)";50;0;0;
+"SEA_11";"Nord Ouest de Santa Antao (Cape Verde)";75;0;0;
+"SEA_12";"Archipel de Bijagos (Guinea-Bissau)";50;0;0;
+"SEA_12";"Archipel de Bijagos (Guinea-Bissau)";75;0;0;
+"SEA_13";"Embouchure du Rio Pongo (Guinea)";50;0;0;
+"SEA_13";"Embouchure du Rio Pongo (Guinea)";75;0;0;
+"SEA_15";"Yawari Bay (Sierra Leone) (to revise map and come back to plenary)";50;0;0;
+"SEA_15";"Yawari Bay (Sierra Leone) (to revise map and come back to plenary)";75;0;0;
+"SEA_16";"Rivercess and Sinoe Sea Turtle Breeding Ground (Liberia)";50;0;0;
+"SEA_16";"Rivercess and Sinoe Sea Turtle Breeding Ground (Liberia)";75;0;0;
+"SEA_17";"Canyon et montagne de Tabou (Côte d'Ivoire)";50;0;0;
+"SEA_17";"Canyon et montagne de Tabou (Côte d'Ivoire)";75;0;0;
+"SEA_18";"Canyon et trou sans fond d'Abidjan (Côte d'Ivoire)";50;0;0;
+"SEA_18";"Canyon et trou sans fond d'Abidjan (Côte d'Ivoire)";75;0;0;
+"SEA_19";"Route des Crevettes et des Sardines de Tabou--Assinie (Côte d'Ivoire)";50;0;0;
+"SEA_19";"Route des Crevettes et des Sardines de Tabou--Assinie (Côte d'Ivoire)";75;0;0;
+"SEA_20";"Zone du Large et de la ZEE";50;0;0;
+"SEA_20";"Zone du Large et de la ZEE";75;0;0;
+"SEA_21";"Habitat Cotier et marin d'Agbodrafo";50;0;0;
+"SEA_21";"Habitat Cotier et marin d'Agbodrafo";75;0;0;
+"SEA_22";"Bouche du Roi-Togbin";50;0;0;
+"SEA_22";"Bouche du Roi-Togbin";75;0;0;
+"SEA_23";"Zone marine transfrontalier Togo-Bénin";50;0;0;
+"SEA_23";"Zone marine transfrontalier Togo-Bénin";75;0;0;
+"SEA_24";"Zone du Projet de Création de l'aire marine protégée de Kribi-Campo (Cameroon)";50;0;0;
+"SEA_24";"Zone du Projet de Création de l'aire marine protégée de Kribi-Campo (Cameroon)";75;0;0;
+"SEA_25";"Praia das conchas e lagoa Azul (Sao Tomé)";50;0;0;
+"SEA_25";"Praia das conchas e lagoa Azul (Sao Tomé)";75;0;0;
+"SEA_26";"\"Ilha s Tinhosa\" (Ilha Principe)";50;0;0;
+"SEA_26";"\"Ilha s Tinhosa\" (Ilha Principe)";75;0;0;
+"SEA_27";"Zone marine et Côtière de Mayumba (Gabon)";50;0;0;
+"SEA_27";"Zone marine et Côtière de Mayumba (Gabon)";75;0;0;
+"SEA_28";"Plateau continental Nord-Ouest (Congo)";50;0;0;
+"SEA_28";"Plateau continental Nord-Ouest (Congo)";75;0;0;
+"SEA_29";"Zone còtière et marine de Mouanda (RDC)";50;0;0;
+"SEA_29";"Zone còtière et marine de Mouanda (RDC)";75;0;0;
+"SEA_30";"Zone de Production Equatoriale de Thons";50;683850.5;46335.05859375;6.77561230031271
+"SEA_30";"Zone de Production Equatoriale de Thons";75;683850.5;73033.34375;10.6797236749845
+"SEA_31";"Zone de Convergence des Courants de Guinée-Canarie";50;552976.6875;55182.58984375;9.97918919389346
+"SEA_31";"Zone de Convergence des Courants de Guinée-Canarie";75;552976.6875;97949.9453125;17.7132142324716
+"SEA_32";"Ramiros-Palmerinhas (Angola)";50;0;0;
+"SEA_32";"Ramiros-Palmerinhas (Angola)";75;0;0;
+"SEA_33";"Kunene - Tigress (Angola/Namibia)";50;0;0;
+"SEA_33";"Kunene - Tigress (Angola/Namibia)";75;0;0;
+"SEA_34";"Namibia Islands (Namibia)";50;0;0;
+"SEA_34";"Namibia Islands (Namibia)";75;0;0;
+"SEA_35";"Orange Cone (Namibia/South Africa)";50;0;0;
+"SEA_35";"Orange Cone (Namibia/South Africa)";75;0;0;
+"SEA_36";"Orange Shelf Edge (Namibia/South Africa)";50;0;0;
+"SEA_36";"Orange Shelf Edge (Namibia/South Africa)";75;0;0;
+"SEA_37";"Childs Bank (South Africa)";50;0;0;
+"SEA_37";"Childs Bank (South Africa)";75;0;0;
+"SEA_38";"Namaqua Coastal Area (South Africa)";50;0;0;
+"SEA_38";"Namaqua Coastal Area (South Africa)";75;0;0;
+"SEA_39";"Cape Canyon and Surrounds (South Africa)";50;0;0;
+"SEA_39";"Cape Canyon and Surrounds (South Africa)";75;0;0;
+"SEA_41";"Namaqua Fossil Forest (South Africa)";50;0;0;
+"SEA_41";"Namaqua Fossil Forest (South Africa)";75;0;0;
+"SEA_42";"Namib Flyway (Namibia)";50;0;0;
+"SEA_42";"Namib Flyway (Namibia)";75;0;0;
+"SEA_43";"Benguela Upwelling System";50;0;0;
+"SEA_43";"Benguela Upwelling System";75;0;0;
+"SEA_44";"Walvis Ridge";50;103448.3515625;32697.693359375;31.6077471177684
+"SEA_44";"Walvis Ridge";75;103448.3515625;40655.91015625;39.3006843919471
+"SEA_45";"Subtropical Convergence Zone";50;0;0;
+"SEA_45";"Subtropical Convergence Zone";75;0;0;
+"NWA_1";"Labrador Sea Deep Convection Area";50;28439.599609375;6603.95068359375;23.2209692622282
+"NWA_1";"Labrador Sea Deep Convection Area";75;28439.599609375;9779.078125;34.385428273668
+"NWA_2";"Seabird Foraging Zone in the Southern Labrador Sea";50;5647.58349609375;661.715881347656;11.7167967822936
+"NWA_2";"Seabird Foraging Zone in the Southern Labrador Sea";75;5647.58349609375;1907.90356445312;33.7826535149548
+"NWA_3";"Orphan Knoll";50;0;0;
+"NWA_3";"Orphan Knoll";75;0;0;
+"NWA_4";"Slopes of the Flemish Cap and Grand Bank";50;58048.26953125;53089.44140625;91.4574057675734
+"NWA_4";"Slopes of the Flemish Cap and Grand Bank";75;58048.26953125;53996.5;93.0199994522339
+"NWA_5";"Southeast Shoal and Adjacent Areas on the Tail of the Grand Bank";50;0;0;
+"NWA_5";"Southeast Shoal and Adjacent Areas on the Tail of the Grand Bank";75;0;0;
+"NWA_6";"New England and Corner Rise Seamounts";50;108775.46875;46211.86328125;42.4837178936542
+"NWA_6";"New England and Corner Rise Seamounts";75;108775.46875;69755.03125;64.1275390964472
+"NWA_7";"Hydrothermal Vent Fields";50;16886.4453125;6724.4033203125;39.8213075390996
+"NWA_7";"Hydrothermal Vent Fields";75;16886.4453125;8871.314453125;52.5351208555309
+"NEA_1";"Danish Skagerrak";50;0;0;
+"NEA_1";"Danish Skagerrak";75;0;0;
+"NEA_2";"Danish Kattegat";50;0;0;
+"NEA_2";"Danish Kattegat";75;0;0;
+"NEA_3";"Cantabrian Sea, Southern Bay of Biscay";50;0;0;
+"NEA_3";"Cantabrian Sea, Southern Bay of Biscay";75;0;0;
+"NEA_4";"West Iberia Canyons and Banks";50;0;0;
+"NEA_4";"West Iberia Canyons and Banks";75;0;0;
+"NEA_5";"Gulf of Cadiz";50;0;0;
+"NEA_5";"Gulf of Cadiz";75;0;0;
+"NEA_6";"Madeira - Tore";50;51438.3359375;16327.2626953125;31.7414286402089
+"NEA_6";"Madeira - Tore";75;51438.3359375;18674.126953125;36.3039095506801
+"NEA_7";"Desertas";50;0;0;
+"NEA_7";"Desertas";75;0;0;
+"NEA_8";"Oceanic Islands and Seamounts of the Canary Region";50;0;0;
+"NEA_8";"Oceanic Islands and Seamounts of the Canary Region";75;0;0;
+"NEA_9";"Tropic Seamount";50;2479.82348632812;939.208679199219;37.8740133875377
+"NEA_9";"Tropic Seamount";75;2479.82348632812;2479.82348632812;100
+"NEA_10";"Atlantis Meteor Seamount Complex";50;82376.96875;36195.359375;43.9386881117788
+"NEA_10";"Atlantis Meteor Seamount Complex";75;82376.96875;53531.6875;64.9838034978678
+"NEA_11";"Ridge South of the Azores";50;109824.453125;20772.21875;18.9140197460009
+"NEA_11";"Ridge South of the Azores";75;109824.453125;38172.890625;34.7580976174335
+"NEA_12";"Graciosa";50;0;0;
+"NEA_12";"Graciosa";75;0;0;
+"NEA_13";"North Azores Plateau";50;697230.125;92941.125;13.3300501036154
+"NEA_13";"North Azores Plateau";75;697230.125;155022.515625;22.234053014419
+"NEA_14";"Mid-North-Atlantic Frontal System";50;615426.9375;61765.51953125;10.0362066993939
+"NEA_14";"Mid-North-Atlantic Frontal System";75;615426.9375;92636.25;15.0523554227751
+"NEA_15";"Charlie-Gibbs Fracture Zone";50;2353.89868164062;0;0
+"NEA_15";"Charlie-Gibbs Fracture Zone";75;2353.89868164062;0;0
+"NEA_16";"Southern Reykjanes Ridge";50;210915.84375;35088.359375;16.6361894635997
+"NEA_16";"Southern Reykjanes Ridge";75;210915.84375;71091.1484375;33.7059308459372
+"NEA_17";"Hatton and Rockall Banks and Basin";50;178644.375;61792.671875;34.589766330454
+"NEA_17";"Hatton and Rockall Banks and Basin";75;178644.375;84119.3671875;47.0876103361777

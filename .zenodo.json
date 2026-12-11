@@ -1,0 +1,9 @@
+{
+  "title": "Code and derived data for: Environmental and geomorphological regionalization of the Atlantic Ocean (MSc thesis)",
+  "upload_type": "software",
+  "creators": [{"name": "Leges02"}],
+  "description": "Python, SQL and R scripts and derived tables for an MSc thesis on the environmental and geomorphological regionalization of the Atlantic deep seafloor (>= 500 m) and its evaluation with GBIF/OBIS benthic occurrence records.",
+  "keywords": ["deep sea", "Atlantic", "regionalization", "benthos", "EBSA", "k-means", "GBIF", "OBIS"],
+  "license": "MIT",
+  "version": "1.0.0"
+}

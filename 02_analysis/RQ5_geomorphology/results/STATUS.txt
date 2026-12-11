@@ -1,0 +1,4 @@
+GAP 500
+Teil1_varpart: OK
+Teil2_terrain_regions: OK
+Teil3_harris_overlay: OK
