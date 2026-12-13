@@ -24,7 +24,7 @@ import arcpy, json, os, traceback, datetime, glob, csv
 
 # ============================================================== SETTINGS
 INVENTAR = False          # True: only list layers/fields, build nothing
-NUR = ["Fig_M1_study_area"]   # study area with mask outside; None = all maps
+NUR = ["Fig_R4_cluster_map"]  # None = all maps
 BASEMAP = "GEBCO"         # "GEBCO" = own light GEBCO relief + land (no labels/credits)
                           # "Oceans" = Esri basemap as before (label layer is removed)
 SBA_VEREINFACHEN = True   # Merge and smooth SBA boundaries for display
@@ -795,6 +795,14 @@ def l_k4(m):
     f = find_field("env_cells", "k4_field")
     if not f:
         raise RuntimeError("Cluster field (k = 4) not found in env_cells – check CONFIG['k4_field'].")
+    # cells removed by the bottom-gap filter: grey outline, no fill (drawn below the clusters)
+    ex = os.path.join(DATA, "figures_final", "env_cells_excluded_gap500_1deg.gpkg")
+    if os.path.exists(ex):
+        x = m.addDataFromPath(ex + "\\main.env_cells_excluded_gap500_1deg")
+        x.name = "Not classified (bottom gap > 500 m)"
+        simple(x, None, "#8C8C8C", 0.3)
+    else:
+        log("  Note: " + ex + " not found -> excluded cells not drawn")
     c = add(m, "env_cells", "Environmental class")
     if f in CLASSES:
         unique(c, f)

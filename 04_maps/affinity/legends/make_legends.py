@@ -48,8 +48,8 @@ def line(label, col, width_pt=0.6, dash=None):
     return ("line", label, col, width_pt, dash)
 
 
-def outline(label, col="#1A1A1A"):
-    return ("outline", label, col)
+def outline(label, col="#1A1A1A", width_pt=0.6):
+    return ("outline", label, col, width_pt)
 
 
 def group(title, items, ncol=1):
@@ -84,7 +84,7 @@ def render(name, groups, note=""):
                                  f'stroke="{it[3]}" stroke-width="{0.25 * PT:.3f}"/>')
                 elif kind == "outline":
                     parts.append(f'<rect x="{cx:.2f}" y="{yy:.2f}" width="{SW_W}" height="{SW_H}" fill="none" '
-                                 f'stroke="{it[2]}" stroke-width="{0.6 * PT:.3f}"/>')
+                                 f'stroke="{it[2]}" stroke-width="{it[3] * PT:.3f}"/>')
                 else:
                     d = f' stroke-dasharray="{it[4]}"' if it[4] else ""
                     parts.append(f'<line x1="{cx:.2f}" y1="{yy + SW_H / 2:.2f}" x2="{cx + LINE_W:.2f}" '
@@ -174,7 +174,8 @@ L.append(render("Fig_R3_geomorph_map", [
 # Cluster k = 4
 k4 = [("C1 shallow margin (n = 254)", "#8C510A"), ("C2 abyssal plain (n = 2,457)", "#EDA100"),
       ("C3 cold low-oxygen basin (n = 731)", "#E87BA4"), ("C4 rugged ridge and slope (n = 903)", "#1BAF7A")]
-L.append(render("Fig_R4_cluster_map", [group("Environmental class", [fill(l, c) for l, c in k4])]))
+L.append(render("Fig_R4_cluster_map", [group("Environmental class", [fill(l, c) for l, c in k4]
+                                                 + [outline("Not classified (bottom gap > 500 m)", KEY_STROKE, 0.3)])]))
 
 # Terrain
 ter = [("T1 smooth (n = 1,538)", "#FEE391"), ("T2 intermediate (n = 2,004)", "#EC7014"),

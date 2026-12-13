@@ -8,7 +8,9 @@
 # Each figure runs on its own: if an input is missing, it is skipped and
 # listed at the end in INDEX.csv as "SKIPPED" with the reason.
 #
-# Start:   Rscript RQ_final_figures.R [PROJECT_FOLDER]
+# Start:   Rscript RQ_final_figures.R [PROJECT_FOLDER] [ONLY]
+#          ONLY (optional): comma-separated figure names; only these steps run,
+#          e.g. Fig_R3_IRR_forest,Fig_R3_dbRDA_marginal
 # Standard: ~/masterthesis
 #
 # Expected folders (as in your scripts):
@@ -23,6 +25,7 @@
 args <- commandArgs(trailingOnly = TRUE)
 ROOT <- if (length(args) >= 1L) args[1] else "~/masterthesis_final_version/02_analysis"
 if (!dir.exists(ROOT)) stop("Project folder not found: ", ROOT, call. = FALSE)
+ONLY <- if (length(args) >= 2L) trimws(strsplit(args[2], ",")[[1]]) else character(0)
 
 # Which distance filter is the main analysis in the thesis? (500 or 1000)
 PRIMARY_GAP <- 500
@@ -76,6 +79,7 @@ theme_thesis <- function(base = 9) {   # 9 pt at print size: axes approx. 7 pt, 
 LOG <- data.frame(item = character(), status = character(), note = character(),
                   stringsAsFactors = FALSE)
 step <- function(item, expr) {
+  if (length(ONLY) && !any(vapply(ONLY, grepl, logical(1), x = item, fixed = TRUE))) return(invisible(NULL))
   r <- tryCatch({ force(expr); list(ok = TRUE, note = "") },
                 error = function(e) list(ok = FALSE, note = conditionMessage(e)))
   LOG[nrow(LOG) + 1L, ] <<- list(item, if (r$ok) "OK" else "SKIPPED", r$note)
@@ -133,7 +137,7 @@ write_tab <- function(x, name) {
 fmt_p <- function(p) ifelse(is.na(p), "", ifelse(p < 0.001, "<0.001", sprintf("%.3f", p)))
 sba_factor <- function(x) factor(x, levels = SBA_LEVELS)
 pred_labels <- c(gebco_mean_bottom_depth_m = "Depth", temperature_C = "Temperature",
-                 oxygen_umol_kg = "Oxygen", log10_poc_flux = "log\u2081\u2080 POC flux",
+                 oxygen_umol_kg = "Oxygen", log10_poc_flux = "log10(POC flux)",
                  log1p_slope = "log(1 + slope)", local_relief_mean_m = "Local relief")
 
 find_data <- function(...) {
@@ -628,7 +632,7 @@ step("Table_RQ4_gap_sensitivity", {
 # Abschluss
 # ==============================================================================
 files <- sort(list.files(OUT, pattern = "\\.(png|pdf|csv)$"))
-write.csv(LOG, file.path(OUT, "INDEX_status.csv"), row.names = FALSE, fileEncoding = "UTF-8")
+if (!length(ONLY)) write.csv(LOG, file.path(OUT, "INDEX_status.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 cat("\n==================== ZUSAMMENFASSUNG ====================\n")
 print(LOG, row.names = FALSE, right = FALSE)
 cat(sprintf("\n%d files in %s\n", length(files), OUT))
