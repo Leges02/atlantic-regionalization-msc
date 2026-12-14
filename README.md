@@ -45,6 +45,9 @@ and the map layouts. The thesis text itself is not included. Input files larger 
    (472,626 rows) and writes one log file per step.
 4. Run `02_analysis/Rscripts/RQ_final_figures.R`, then `RQ_extra_figures.R`. All figures and tables are
    written to `02_analysis/figures_final`.
+   For the maps `Fig_R1_data_density_map`, `Fig_R3_cells_map` and `Fig_R4_cluster_map`, `RQ_final_figures.R`
+   writes only drafts; the PNG versions in `figures_final` are the final layouts from ArcGIS Pro and Affinity
+   Publisher (`04_maps`).
 
 | Step | Script | Output |
 |---|---|---|
@@ -73,7 +76,9 @@ sources and place them in the folders below `02_analysis`.
 | `data/Harris2014` | all shapefiles of the global seafloor geomorphic features map | Harris et al. 2014 (GRID-Arendal / Blue Habitats) |
 
 `*` means all files that belong to a shapefile (`.shp`, `.shx`, `.dbf`, `.prj`, `.cpg`, …).
-The raw GBIF and OBIS downloads are cited with their DOIs in the reference list of the thesis.
+The raw occurrence data come from a GBIF occurrence download of 19 October 2026
+([doi:10.15468/dl.869baj](https://doi.org/10.15468/dl.869baj)) and the OBIS full occurrence export (AWS Open Data
+Registry, bucket `obis-open-data`, accessed 30 October 2026).
 The final occurrence dataset (`atlantic_benthos.csv`, about 200 MB) is available from the author on request.
 
 ## Citation
